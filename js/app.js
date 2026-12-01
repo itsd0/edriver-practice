@@ -21,9 +21,15 @@
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[c]));
   }
+  const IMG_FALLBACK = "https://cdn.jsdelivr.net/gh/Rawgeek/thai-driving-test@master/web/images/sd/";
   function imgSrc(name) {
     if (!name) return "";
     return "images/" + encodeURIComponent(name);
+  }
+  function imgTag(name, cls, alt) {
+    if (!name) return "";
+    const remote = IMG_FALLBACK + encodeURIComponent(name);
+    return `<img class="${cls || ""}" src="${esc(imgSrc(name))}" alt="${esc(alt || "")}" data-fallback="${esc(remote)}" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src=this.dataset.fallback;}">`;
   }
   function loadJSON(key, fallback) {
     try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; }
@@ -356,7 +362,7 @@
     return q.options.map((o, i) => {
       const mark = reveal && i === q.ans ? '<span class="mark my">✓ မှန်ကန်သောအဖြေ</span>'
         : (reveal && state.answers[q.id] === i && i !== q.ans ? '<span class="mark my">✗ မှားသည်</span>' : "");
-      const pic = o.pic ? `<img class="opt-pic" src="${esc(imgSrc(o.pic))}" alt="">` : "";
+      const pic = o.pic ? imgTag(o.pic, "opt-pic", "") : "";
       const my = settings.showMy ? `<p class="my">${esc(o.my || "")}${mark}</p>` : (mark ? `<p>${mark}</p>` : "");
       const th = settings.showThai && o.th ? `<p class="th">${esc(o.th)}</p>` : "";
       return `<button class="${choiceClass(q, i, reveal)}" data-act="choose" data-i="${i}" type="button" ${reveal ? "disabled" : ""}>
@@ -389,7 +395,7 @@
     const pct = Math.round(((i + (state.answers[q.id] != null ? 1 : 0)) / n) * 100);
     const answeredN = state.queue.filter((x) => state.answers[x.id] != null).length;
 
-    const pic = q.pic ? `<div class="q-pic"><img src="${esc(imgSrc(q.pic))}" alt="ဆိုင်းဘုတ် သို့မဟုတ် ပုံဥပမာ"></div>` : "";
+    const pic = q.pic ? `<div class="q-pic">${imgTag(q.pic, "", "ဆိုင်းဘုတ် သို့မဟုတ် ပုံဥပမာ")}</div>` : "";
     const expl = shown ? `<div class="expl my"><strong>ရှင်းလင်းချက်။</strong> ${esc(q.expl)}</div>` : "";
     const wide = window.matchMedia("(min-width: 1100px)").matches;
     const side = `<aside class="side-nav" aria-label="မေးခွန်းဇယား">

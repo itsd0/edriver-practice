@@ -24,9 +24,34 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api --method POST repos/${{ github.repository }}/pages \
-            -f build_type='workflow' \
-            -f source[branch]='main' \
-            -f source[path]='/' || true
+            -f build_type='workflow' || true
+      - name: Vendor sign images from the public DLT practice bank
+        run: |
+          set -e
+          mkdir -p images
+          git clone --depth 1 https://github.com/Rawgeek/thai-driving-test.git /tmp/tdt
+          cp -A /tmp/tdt/web/images/sd/. images/
+          ls images | wc -l
+      - name: Vendor Noto fonts
+        run: |
+          set -e
+          mkdir -p fonts
+          base="https://github.com/notofonts/noto-fonts/raw/main/hinted/ttf"
+          # fallback mirrors if a path 404s
+          download() {
+            name="$1"
+            url="$2"
+            if [ ! -s "fonts/$name" ]; then
+              curl -fsSL -o "fonts/$name" "$url" || true
+            fi
+          }
+          download NotoSans-Regular.ttf https://github.com/googlefonts/noto-fonts/raw/main/hinted/ttf/NotoSans/NotoSans-Regular.ttf
+          download NotoSans-Bold.ttf https://github.com/googlefonts/noto-fonts/raw/main/hinted/ttf/NotoSans/NotoSans-Bold.ttf
+          download NotoSansMyanmar-Regular.ttf https://github.com/googlefonts/noto-fonts/raw/main/hinted/ttf/NotoSansMyanmar/NotoSansMyanmar-Regular.ttf
+          download NotoSansMyanmar-Bold.ttf https://github.com/googlefonts/noto-fonts/raw/main/hinted/ttf/NotoSansMyanmar/NotoSansMyanmar-Bold.ttf
+          download NotoSansThai-Regular.ttf https://github.com/googlefonts/noto-fonts/raw/main/hinted/ttf/NotoSansThai/NotoSansThai-Regular.ttf
+          download NotoSansThai-Bold.ttf https://github.com/googlefonts/noto-fonts/raw/main/hinted/ttf/NotoSansThai/NotoSansThai-Bold.ttf
+          ls -la fonts
       - uses: actions/configure-pages@v5
         continue-on-error: true
       - uses: actions/upload-pages-artifact@v3
