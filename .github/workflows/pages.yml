@@ -30,7 +30,7 @@ jobs:
           set -e
           mkdir -p images
           git clone --depth 1 https://github.com/Rawgeek/thai-driving-test.git /tmp/tdt
-          cp -A /tmp/tdt/web/images/sd/. images/
+          cp -a /tmp/tdt/web/images/sd/. images/
           ls images | wc -l
       - name: Vendor Noto fonts
         run: |
